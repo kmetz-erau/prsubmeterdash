@@ -4,9 +4,9 @@ import path from 'node:path';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-// Keep the filename explicit so Next/Vercel includes the asset in the
-// serverless function bundle. Update this value when publishing a new export.
-const DATA_FILE = process.env.METER_DATA_FILE || 'AiM_meter_readings_2026-12-21.csv';
+// Replace public/data/meter-readings.csv with each new monthly export.
+// A stable filename lets the dashboard keep working without code changes.
+const DATA_FILE = process.env.METER_DATA_FILE || 'meter-readings.csv';
 
 export async function GET() {
   const filePath = path.join(process.cwd(), 'public', 'data', DATA_FILE);
