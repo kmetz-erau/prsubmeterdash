@@ -42,7 +42,7 @@ The provided property/building context is retained at `public/data/property-cont
 
 ## Updating the data
 
-Replace the dated CSV in `public/data` and update `DATA_FILE` in `app/api/meter-data/route.ts` to the new filename before redeploying. The route uses an explicit filename so Vercel includes the CSV in the serverless bundle. You may also set the `METER_DATA_FILE` environment variable to override the filename without changing code.
+Replace `public/data/meter-readings.csv` with each new monthly export and redeploy. No code changes are required. Keep the same column headers. The route uses a stable filename so Vercel includes the CSV in the serverless bundle. You may also set the `METER_DATA_FILE` environment variable if you need to use a different filename.
 
 Keep the same column headers. For a fully automated pipeline, the next step would be moving the CSV to Blob Storage or a database.
 
