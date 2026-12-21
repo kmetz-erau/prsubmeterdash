@@ -143,7 +143,9 @@ export function parseMeterCsv(csv: string): MeterReading[] {
         ...row,
         normalizedUsage: manualCorrection,
         corrected: true,
-        correctionReason: 'B72B source reading correction for rollover/meter-entry error',
+        correctionReason: row.meter === 'H08-CHILLER.1'
+          ? 'H08-CHILLER December 2026 source usage outlier; readings decreased during the interval'
+          : 'B72B source reading correction for rollover/meter-entry error',
       };
     }
 
