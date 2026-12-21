@@ -126,13 +126,18 @@ export function parseMeterCsv(csv: string): MeterReading[] {
   // exports rollover intervals as false multi-million-KWH spikes. Replace
   // those outliers with the mean of the adjacent valid B72B periods while
   // retaining the original source value for auditability.
-  const b72bManualCorrections: Record<string, number> = {
-    'Aug 15, 2023 12:00 AM': 8_520,
-    'Sep 15, 2023 12:00 AM': 8_640,
+  const manualCorrections: Record<string, number> = {
+    // B72B rollover/meter-entry corrections.
+    'B72B.1|Aug 15, 2023 12:00 AM': 8_520,
+    'B72B.1|Sep 15, 2023 12:00 AM': 8_640,
+    // H08-CHILLER's December 2026 source usage is inconsistent with the
+    // readings (30,127 to 30,065) and the prior interval (6,280 KWH).
+    'H08-CHILLER.1|Dec 15, 2026 12:00 AM': 0,
   };
 
   return parsed.map((row, index, allRows) => {
-    const manualCorrection = row.meter === 'B72B.1' ? b72bManualCorrections[row.readingDate] : undefined;
+    const correctionKey = `${row.meter}|${row.readingDate}`;
+    const manualCorrection = manualCorrections[correctionKey];
     if (manualCorrection !== undefined) {
       return {
         ...row,
