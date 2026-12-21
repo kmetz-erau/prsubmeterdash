@@ -4,31 +4,29 @@ import path from 'node:path';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-function fileDate(name: string) {
-  const match = name.match(/(\d{4}-\d{2}-\d{2})/);
-  return match ? match[1] : '';
-}
+// Keep the filename explicit so Next/Vercel includes the asset in the
+// serverless function bundle. Update this value when publishing a new export.
+const DATA_FILE = process.env.METER_DATA_FILE || 'AiM_meter_readings_2026-12-21.csv';
 
 export async function GET() {
-  const dataDirectory = path.join(process.cwd(), 'public', 'data');
-  const files = await fs.readdir(dataDirectory);
-  const candidates = files.filter((name) => name.toLowerCase().endsWith('.csv'));
+  const filePath = path.join(process.cwd(), 'public', 'data', DATA_FILE);
 
-  const dated = candidates
-    .filter((name) => fileDate(name))
-    .sort((left, right) => fileDate(right).localeCompare(fileDate(left)));
-  const selected = dated[0] || (candidates.includes('meter-readings.csv') ? 'meter-readings.csv' : candidates[0]);
+  try {
+    const csv = await fs.readFile(filePath, 'utf8');
 
-  if (!selected) {
-    return new Response('No meter CSV found in public/data.', { status: 404 });
+    return new Response(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Cache-Control': 'no-store, max-age=0',
+        'X-Meter-Data-File': DATA_FILE,
+      },
+    });
+  } catch (error) {
+    console.error('Unable to read meter data file', { filePath, error });
+
+    return new Response(`Meter data file is unavailable: ${DATA_FILE}`, {
+      status: 500,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
   }
-
-  const csv = await fs.readFile(path.join(dataDirectory, selected), 'utf8');
-  return new Response(csv, {
-    headers: {
-      'Content-Type': 'text/csv; charset=utf-8',
-      'Cache-Control': 'no-store, max-age=0',
-      'X-Meter-Data-File': selected,
-    },
-  });
 }
